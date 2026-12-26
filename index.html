@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>root@fsociety</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@200;400&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;min-height:100%;background:#000;color:#d8e6dc;font:200 clamp(15px,4vw,20px)/1.7 "JetBrains Mono",ui-monospace,Consolas,monospace}
+main{padding:24px;max-width:46rem;margin:auto}
+.p{color:#5cf28a;font-weight:400;white-space:pre}
+#out div{white-space:pre-wrap;word-break:break-word;min-height:1.7em}
+form:not([hidden]){display:flex}
+input{flex:1;min-width:0;background:none;border:0;outline:0;color:inherit;font:inherit;caret-color:#5cf28a;padding:0}
+.q{cursor:pointer}
+</style>
+</head>
+<body>
+<main>
+<div id="out"></div>
+<form id="f" hidden><label class="p" for="i">root@fsociety:~# </label><input id="i" autocomplete="off" autocapitalize="off" spellcheck="false"></form>
+</main>
+<script>
+const out = document.getElementById('out'), f = document.getElementById('f'), i = document.getElementById('i');
+const qa = [
+  ['why are people so stupid?', 'they’re trapped in a broken system. a brain built for campfires and hunting, bombed with notifications. logic never stood a chance.'],
+  ['what is the system?', 'rules somebody made up, and everyone else forgot they were made up.'],
+  ['am i free?', 'check this: when did you last pick up your phone for no reason?'],
+  ['why does everyone lie?', 'truth takes courage. lies come with the free version.'],
+  ['what are people afraid of?', 'silence. you can hear your own thoughts in it.'],
+  ['who can i trust?', 'someone who can say “i don’t know”.'],
+  ['what’s the point?', 'it’s not in the default files. you have to write it yourself.'],
+  ['how do i get out?', 'don’t break everything. close the feed. ask “why?”. then rewrite at least one of your habits.']
+];
+const wait = ms => new Promise(r => setTimeout(r, ms));
+let busy = true;
+function line(text, prompt) {
+  const d = document.createElement('div');
+  if (prompt) {
+    const s = document.createElement('span');
+    s.className = 'p';
+    s.textContent = 'root@fsociety:~# ';
+    d.append(s);
+  }
+  const t = document.createElement('span');
+  t.textContent = text;
+  d.append(t);
+  out.append(d);
+  return t;
+}
+async function type(el, text, ms) {
+  for (const ch of text) { el.textContent += ch; f.scrollIntoView({ block: 'end' }); await wait(ms); }
+}
+async function run(c) {
+  if (busy) return;
+  busy = true;
+  line(c, true);
+  const item = /^\d+$/.test(c) && qa[c - 1];
+  if (c === 'clear') out.textContent = '';
+  else if (c === 'help') {
+    qa.forEach(([q], n) => {
+      const t = line(`${n + 1}. ${q}`);
+      t.className = 'q';
+      t.onclick = () => run(String(n + 1));
+    });
+    line('type a number or tap a question. also: whoami, clear');
+  }
+  else if (c === 'whoami') line('> the best of people');
+  else if (item) { line(item[0]); await type(line('> '), item[1], 28); }
+  else if (c) line('command not found: ' + c);
+  f.scrollIntoView({ block: 'end' });
+  busy = false;
+}
+f.onsubmit = e => {
+  e.preventDefault();
+  if (busy) return;
+  const c = i.value.trim().toLowerCase();
+  i.value = '';
+  run(c);
+};
+(async () => {
+  line('hello, friend.');
+  await wait(900);
+  const t = line('', true);
+  await wait(600);
+  await type(t, 'whoami', 120);
+  await wait(400);
+  line('> the best of people');
+  line('type “help”');
+  f.hidden = false;
+  busy = false;
+  i.focus();
+})();
+</script>
+</body>
+</html>
